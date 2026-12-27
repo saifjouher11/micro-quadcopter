@@ -1,0 +1,36 @@
+// Battery reference envelope
+// Rectangular solid driven by three independent dimensions.
+@settings(defaultLengthUnit = mm, kclVersion = 3.0)
+
+batteryLength = 61mm
+batteryWidth = 15.5mm
+batteryHeight = 6mm
+
+batteryFootprint = sketch(on = XY) {
+  front = line(start = [var 0mm, var 0mm], end = [var 61mm, var 0mm])
+  right = line(start = [var 61mm, var 0mm], end = [var 61mm, var 15.5mm])
+  back = line(start = [var 61mm, var 15.5mm], end = [var 0mm, var 15.5mm])
+  left = line(start = [var 0mm, var 15.5mm], end = [var 0mm, var 0mm])
+  coincident([front.start, ORIGIN])
+  coincident([front.end, right.start])
+  coincident([right.end, back.start])
+  coincident([back.end, left.start])
+  coincident([left.end, front.start])
+  horizontal(front)
+  vertical(right)
+  horizontal(back)
+  vertical(left)
+  horizontalDistance([front.start, front.end]) == batteryLength
+  verticalDistance([right.start, right.end]) == batteryWidth
+}
+
+batteryProfile = region(
+  segments = [
+    batteryFootprint.front,
+    batteryFootprint.right
+  ],
+  intersectionIndex = -1,
+  direction = CCW,
+)
+battery = extrude(batteryProfile, length = batteryHeight)
+hide(batteryFootprint)
